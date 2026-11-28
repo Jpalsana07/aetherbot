@@ -1,3 +1,4 @@
 # Python 3.11 venv on purpose: torch/ultralytics (Phase 2) lag behind newest Python.
 mujoco>=4.0
 numpy
+opencv-python

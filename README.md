@@ -36,7 +36,16 @@ action → controller executes → repeat.**
 
 ## Status
 
-🚧 Phase 0 — project setup. See [ROADMAP.md](ROADMAP.md) for the full phase plan.
+🚧 Phase 1 done — drivable rover with live onboard camera in a physics room.
+Next: Phase 2 (perception). See [ROADMAP.md](ROADMAP.md) for the full plan.
+
+```bash
+# drive it yourself
+.venv/bin/python scripts/teleop.py        # W/S A/D, SPACE stop, Q quit
+
+# inspect the world in the 3D viewer
+.venv/bin/python -m mujoco.viewer --mjcf=assets/world.xml
+```
 
 ## Stack & cost
 

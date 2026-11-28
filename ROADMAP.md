@@ -26,18 +26,31 @@ passes (physics steps + camera frame renders). ✅ Verified 2026-11-28.
 
 ---
 
-## Phase 1 — World (the simulator)
+## Phase 1 — World (the simulator) ✅ done
 
 Goal: a wheeled robot in a room you can drive with the keyboard.
 
-- [ ] Load a mobile robot from `mujoco_menagerie`
-- [ ] Build a simple room scene (XML): floor, walls, 3–4 colored objects (red cube, blue ball…)
-- [ ] Onboard camera attached to the robot, feed rendered to screen
-- [ ] Keyboard teleop: arrow keys → wheel velocities
-- [ ] Sim loop at stable real-time rate
+- [x] Custom differential-drive rover defined in XML (`assets/world.xml`) —
+      chose this over `mujoco_menagerie` on purpose: menagerie mobile bases are
+      heavy mesh-based manipulator platforms; a ~40-line rover we fully
+      understand matches the Phase 3 control math exactly. Menagerie body is an
+      optional cosmetic swap later.
+- [x] Room scene: 8×8m floor, walls, red cube / blue ball / green cylinder
+      (all pushable), fixed pillar obstacle
+- [x] Onboard camera + chase camera rendered live side-by-side (OpenCV window)
+- [x] Keyboard teleop (`scripts/teleop.py`): W/S speed, A/D turn, SPACE stop
+- [x] Stable 30fps loop, physics at 500Hz
+- [x] Sanity script `scripts/check_phase1.py`: drive-straight, turn-in-place,
+      cameras non-black
 
 **Done when:** you can drive the robot around the room and see what its
-camera sees, live.
+camera sees, live. ✅ Verified 2026-11-28.
+
+> Physics lessons learned (committed here so we don't relearn them):
+> wheel joints need `armature` + `damping` or velocity servos explode the
+> sim (NaN QACC); "frictionless" caster geoms need `priority="1"` because
+> MuJoCo combines contact friction by element-wise max with the floor —
+> without it the rear caster silently acts as a brake.
 
 ---
 

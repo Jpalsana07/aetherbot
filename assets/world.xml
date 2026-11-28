@@ -1,0 +1,71 @@
+<mujoco model="aetherbot-world">
+  <option timestep="0.002"/>
+
+  <visual>
+    <global offwidth="960" offheight="720"/>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.5 0.5 0.5"/>
+  </visual>
+
+  <asset>
+    <texture type="2d" name="grid" builtin="checker" rgb1="0.18 0.18 0.22" rgb2="0.24 0.24 0.29" width="512" height="512"/>
+    <material name="grid" texture="grid" texrepeat="10 10" reflectance="0.05"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 4" dir="0 0 -1" diffuse="0.7 0.7 0.7"/>
+    <light pos="3 -3 3" dir="-0.5 0.5 -1" diffuse="0.3 0.3 0.3"/>
+
+    <geom name="floor" type="plane" size="4 4 0.1" material="grid"/>
+    <geom name="wall_n" type="box" pos="0 4 0.25" size="4.1 0.05 0.25" rgba="0.45 0.45 0.52 1"/>
+    <geom name="wall_s" type="box" pos="0 -4 0.25" size="4.1 0.05 0.25" rgba="0.45 0.45 0.52 1"/>
+    <geom name="wall_e" type="box" pos="4 0 0.25" size="0.05 4.1 0.25" rgba="0.45 0.45 0.52 1"/>
+    <geom name="wall_w" type="box" pos="-4 0 0.25" size="0.05 4.1 0.25" rgba="0.45 0.45 0.52 1"/>
+
+    <!-- task objects (free: the robot can push them) -->
+    <body name="red_cube" pos="2 2 0.15">
+      <freejoint/>
+      <geom type="box" size="0.15 0.15 0.15" rgba="0.9 0.15 0.15 1" mass="0.5"/>
+    </body>
+    <body name="blue_ball" pos="-2 1.5 0.16">
+      <freejoint/>
+      <geom type="sphere" size="0.15" rgba="0.15 0.3 0.9 1" mass="0.5"/>
+    </body>
+    <body name="green_cylinder" pos="1.5 -2 0.2">
+      <freejoint/>
+      <geom type="cylinder" size="0.15 0.2" rgba="0.1 0.7 0.3 1" mass="0.5"/>
+    </body>
+
+    <!-- fixed obstacle -->
+    <geom name="pillar" type="cylinder" pos="-1.5 -1.5 0.4" size="0.2 0.4" rgba="0.65 0.6 0.2 1"/>
+
+    <!-- the rover: differential drive, x = forward, y = left, z = up -->
+    <body name="robot" pos="0 0 0.052">
+      <freejoint/>
+      <geom name="chassis" type="box" size="0.18 0.12 0.05" pos="0 0 0.05" rgba="0.12 0.12 0.18 1" mass="2"/>
+      <geom name="nose" type="box" size="0.02 0.04 0.01" pos="0.19 0 0.08" rgba="0.9 0.5 0.1 1" mass="0.01"/>
+      <!-- frictionless casters front and back keep the chassis level -->
+      <geom name="caster_f" type="sphere" pos="0.14 0 -0.02" size="0.03" condim="1" priority="1" friction="0.0001 0.0001 0.0001" rgba="0.3 0.3 0.3 1" mass="0.05"/>
+      <geom name="caster_b" type="sphere" pos="-0.14 0 -0.02" size="0.03" condim="1" priority="1" friction="0.0001 0.0001 0.0001" rgba="0.3 0.3 0.3 1" mass="0.05"/>
+
+      <!-- onboard camera: looks along +x (forward), up = +z -->
+      <camera name="onboard" pos="0.18 0 0.14" xyaxes="0 -1 0 0 0 1"/>
+      <!-- chase camera: behind and above, looking down at the rover -->
+      <camera name="chase" pos="-0.9 0 0.6" xyaxes="0 -1 0 0.447 0 0.894"/>
+
+      <body name="wheel_l" pos="0 0.15 0">
+        <joint name="wl" type="hinge" axis="0 1 0" armature="0.01" damping="0.05"/>
+        <geom type="cylinder" size="0.05 0.02" zaxis="0 1 0" rgba="0.05 0.05 0.05 1" mass="0.3" friction="1.2 0.005 0.0001"/>
+      </body>
+      <body name="wheel_r" pos="0 -0.15 0">
+        <joint name="wr" type="hinge" axis="0 1 0" armature="0.01" damping="0.05"/>
+        <geom type="cylinder" size="0.05 0.02" zaxis="0 1 0" rgba="0.05 0.05 0.05 1" mass="0.3" friction="1.2 0.005 0.0001"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- velocity servos, ctrl = wheel angular velocity in rad/s -->
+    <velocity name="left" joint="wl" kv="0.5" ctrlrange="-30 30"/>
+    <velocity name="right" joint="wr" kv="0.5" ctrlrange="-30 30"/>
+  </actuator>
+</mujoco>
