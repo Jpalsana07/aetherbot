@@ -53,7 +53,7 @@ class Agent:
             lines.append("previous actions:")
             lines += [f"  {i + 1}. {h}" for i, h in enumerate(history[-6:])]
         return {"text": "\n".join(lines), "detections": self.dets,
-                "pose": (x, y, yaw)}
+                "pose": (x, y, yaw), "last": history[-1] if history else ""}
 
     # -- executor ------------------------------------------------------------
 
@@ -89,10 +89,14 @@ class Agent:
 
     # -- the loop ------------------------------------------------------------
 
-    def run(self, goal):
+    def run(self, goal, on_step=None):
+        """on_step(step, agent) runs after each perceive — used by demos and
+        tests to interfere with the world mid-task (e.g. move the target)."""
         history = []
         for step in range(1, self.max_steps + 1):
             self._perceive()
+            if on_step is not None:
+                on_step(step, self)
             state = self._state(history, self.max_steps - step + 1)
             self.log(f"\n--- step {step}/{self.max_steps} "
                      f"[planner: {self.planner.name}]\n{state['text']}")

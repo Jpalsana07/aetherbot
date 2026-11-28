@@ -1,0 +1,103 @@
+{
+  "planner": "rule",
+  "passed": 10,
+  "total": 10,
+  "rows": [
+    [
+      1,
+      "go to the red cube",
+      "PASS",
+      3,
+      "0.79m",
+      "red_ball reached at 0.5m"
+    ],
+    [
+      2,
+      "go to the blue ball",
+      "PASS",
+      5,
+      "0.67m",
+      "blue_ball reached at 0.5m"
+    ],
+    [
+      3,
+      "go to the green cylinder",
+      "PASS",
+      8,
+      "0.73m",
+      "green_cylinder reached at 0.5m"
+    ],
+    [
+      4,
+      "find the red cube and go to it",
+      "PASS",
+      6,
+      "0.86m",
+      "red_cube reached at 0.5m"
+    ],
+    [
+      5,
+      "find the blue ball and go to it",
+      "PASS",
+      6,
+      "0.79m",
+      "blue_ball reached at 0.6m"
+    ],
+    [
+      6,
+      "find the green cylinder and go to it",
+      "PASS",
+      6,
+      "0.74m",
+      "green_cylinder reached at 0.5m"
+    ],
+    [
+      7,
+      "go to the red cube",
+      "PASS",
+      15,
+      "0.97m",
+      "red_cube reached at 0.6m"
+    ],
+    [
+      8,
+      "go to the green cylinder",
+      "PASS",
+      10,
+      "0.69m",
+      "green_cylinder reached at 0.5m"
+    ],
+    [
+      9,
+      "go to the yellow pillar",
+      "PASS",
+      2,
+      "1.10m",
+      "yellow_cylinder reached at 0.7m"
+    ],
+    [
+      10,
+      "find the purple pyramid and go to it",
+      "PASS",
+      25,
+      "-",
+      "step budget exhausted"
+    ],
+    [
+      11,
+      "drive to the ball that is blue",
+      "skip",
+      "-",
+      "-",
+      "needs LLM"
+    ],
+    [
+      12,
+      "go to the red cube, then go to the blue ball",
+      "skip",
+      "-",
+      "-",
+      "needs LLM"
+    ]
+  ]
+}

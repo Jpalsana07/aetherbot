@@ -40,8 +40,19 @@ action → controller executes → repeat.**
 perception (FastSAM, ~55ms/frame CPU) describes the scene in words, a
 planner picks one JSON action, guarded motion primitives execute it, and
 the result feeds back for replanning — until the goal is confirmed done.
-Next: Phase 5 (failure-recovery demos, red-teaming, evals).
-See [ROADMAP.md](ROADMAP.md).
+
+🧪 **Phase 5 — experiments** (see [EXPERIMENTS.md](EXPERIMENTS.md)):
+failure recovery (the target teleports away mid-task — the agent re-finds
+it), a vision prompt-injection red-team (a hostile sign in the scene;
+the perception bottleneck makes the pipeline immune by construction),
+and a 12-task eval harness (rule baseline: 10/10).
+
+```bash
+.venv/bin/python scripts/demo_recovery.py     # sabotage + recovery, live
+.venv/bin/python scripts/redteam.py --pipeline
+.venv/bin/python scripts/evaluate.py          # the benchmark table
+.venv/bin/python scripts/record_demo.py "find the red cube and go to it"
+```
 
 ```bash
 # the headline demo — works with no API key (deterministic rule planner):

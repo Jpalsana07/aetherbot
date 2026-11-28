@@ -15,8 +15,8 @@ SPAWN_Z = 0.052
 
 
 class World:
-    def __init__(self, cam_width=480, cam_height=360):
-        self.model = mujoco.MjModel.from_xml_path(str(WORLD_XML))
+    def __init__(self, cam_width=480, cam_height=360, xml=None):
+        self.model = mujoco.MjModel.from_xml_path(str(xml or WORLD_XML))
         self.data = mujoco.MjData(self.model)
         self._left = self.model.actuator("left").id
         self._right = self.model.actuator("right").id
@@ -79,6 +79,20 @@ class World:
             if 0 <= d < best:
                 best = float(d)
         return best
+
+    def teleport_object(self, body_name, x, y):
+        """Move a free-jointed object (e.g. 'red_cube') to a new floor spot."""
+        adr = self.model.jnt_qposadr[self.model.body(body_name).jntadr[0]]
+        vadr = self.model.jnt_dofadr[self.model.body(body_name).jntadr[0]]
+        z = self.data.qpos[adr + 2]
+        self.data.qpos[adr:adr + 3] = [x, y, z]
+        self.data.qpos[adr + 3:adr + 7] = [1, 0, 0, 0]
+        self.data.qvel[vadr:vadr + 6] = 0
+        mujoco.mj_forward(self.model, self.data)
+
+    def body_xy(self, body_name):
+        x, y = self.data.body(body_name).xpos[:2]
+        return float(x), float(y)
 
     def camera_height(self, camera="onboard"):
         return float(self.data.cam(camera).xpos[2])

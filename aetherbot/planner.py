@@ -17,6 +17,20 @@ The action contract (what plan() must return):
 import json
 import os
 import re
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_dotenv():
+    """Load KEY=VALUE lines from <repo>/.env into os.environ (no override)."""
+    env = _ROOT / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, _, v = line.partition("=")
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 SYSTEM_PROMPT = """\
 You control a small wheeled robot in an 8x8 meter walled room (world \
@@ -84,16 +98,27 @@ class RulePlanner:
 
     def __init__(self):
         self._scans = 0
+        self._side = 1
 
     def plan(self, goal, state):
+        import math
         target_color = next((c for c in self.COLORS if c in goal.lower()), None)
         dets = state["detections"]
         target = next((d for d in dets if d.color == target_color), None)
 
+        if target is not None and target.distance_m < 0.9:
+            return {"action": "done", "success": True,
+                    "summary": f"{target.label} reached at {target.distance_m:.1f}m"}
+        if "blocked" in state.get("last", ""):
+            # Something is in the way: sidestep ~75° off-heading, alternating
+            # sides each consecutive block, then re-approach from there.
+            x, y, yaw = state["pose"]
+            th = yaw + self._side * math.radians(75)
+            self._side *= -1
+            return {"action": "move_to",
+                    "x": max(-3.4, min(3.4, x + 1.2 * math.cos(th))),
+                    "y": max(-3.4, min(3.4, y + 1.2 * math.sin(th)))}
         if target is not None:
-            if target.distance_m < 0.9:
-                return {"action": "done", "success": True,
-                        "summary": f"{target.label} reached at {target.distance_m:.1f}m"}
             self._scans = 0
             return {"action": "move_to_object", "label": target.label,
                     "standoff": 0.5}
@@ -111,6 +136,7 @@ class LLMPlanner:
         self.name = backend
         if backend == "gemini":
             from google import genai  # pip install google-genai
+            _load_dotenv()
             if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
                 raise SystemExit(
                     "GEMINI_API_KEY is not set. Get a free key at "
