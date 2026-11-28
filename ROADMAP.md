@@ -8,14 +8,21 @@ previous one's "done when" is true.
 ## Phase 0 — Setup ✅ done
 
 - [x] Repo created, phase plan written
-- [x] Python 3.15 virtualenv, `requirements.txt` (mujoco 4.0.1, numpy)
+- [x] Python 3.11 virtualenv (3.11 on purpose: torch/ultralytics wheels for
+      Phase 2 lag behind the newest Python), `requirements.txt` (mujoco 4.0.1, numpy)
 - [x] Physics + offscreen rendering verified: `scripts/check_setup.py`
+- [x] Interactive viewer verified
 
 **Done when:** `python -c "import mujoco"` succeeds and the check script
 passes (physics steps + camera frame renders). ✅ Verified 2026-11-28.
 
-> Interactive GUI on macOS: `.venv/bin/mjpython -m mujoco.viewer`
-> (plain `python` can't open the viewer window on Mac — mjpython is required)
+> Interactive GUI on macOS: `.venv/bin/python -m mujoco.viewer` — plain
+> python, NOT mjpython. mjpython is only for scripts using
+> `mujoco.viewer.launch_passive()`, and launching the standalone viewer
+> through it crashes on this macOS (`RuntimeError: Caught an unknown
+> exception!` in the `_Simulate` constructor — AppKit main-thread issue).
+> If `launch_passive` is ever needed and crashes the same way, use our own
+> render loop (offscreen renderer + OpenCV window) instead.
 
 ---
 
