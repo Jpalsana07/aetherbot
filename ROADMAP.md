@@ -1,0 +1,98 @@
+# Roadmap — build phases
+
+Each phase ends with something that runs. Don't start a phase until the
+previous one's "done when" is true.
+
+---
+
+## Phase 0 — Setup ✅ (this commit)
+
+- [x] Repo created, phase plan written
+- [ ] Python 3.11+ virtualenv, `requirements.txt`
+- [ ] `pip install mujoco` works, sample scene opens
+
+**Done when:** `python -c "import mujoco"` succeeds and the MuJoCo viewer
+opens a demo scene.
+
+---
+
+## Phase 1 — World (the simulator)
+
+Goal: a wheeled robot in a room you can drive with the keyboard.
+
+- [ ] Load a mobile robot from `mujoco_menagerie`
+- [ ] Build a simple room scene (XML): floor, walls, 3–4 colored objects (red cube, blue ball…)
+- [ ] Onboard camera attached to the robot, feed rendered to screen
+- [ ] Keyboard teleop: arrow keys → wheel velocities
+- [ ] Sim loop at stable real-time rate
+
+**Done when:** you can drive the robot around the room and see what its
+camera sees, live.
+
+---
+
+## Phase 2 — Eyes (perception)
+
+Goal: the robot knows *what* it sees and *where*.
+
+- [ ] FastSAM/MobileSAM running on camera frames (CPU, near-real-time)
+- [ ] Color/label classification of segments ("red cube", "blue ball")
+- [ ] Pixel position → approximate world direction + distance (camera geometry)
+- [ ] Debug overlay: boxes + labels drawn on the camera feed
+
+**Done when:** driving past objects prints a live scene description like
+`red_cube: 2.1m, bearing -15°`.
+
+---
+
+## Phase 3 — Muscles (control)
+
+Goal: reliable primitive actions, no AI yet.
+
+- [ ] Differential-drive go-to-point controller
+- [ ] Rotate-to-heading, stop, explore (random walk) primitives
+- [ ] Obstacle stop: halt when something is too close ahead
+- [ ] Action API: `move_to(x, y)`, `rotate(deg)`, `explore()`, `stop()`
+
+**Done when:** `move_to(3, 2)` drives smoothly to the target from any start
+pose, and the robot never plows through an obstacle.
+
+---
+
+## Phase 4 — Brain (the LLM planner) ★ first demo-worthy milestone
+
+Goal: natural language in, behavior out.
+
+- [ ] Planner prompt: goal + scene description + robot state → next action as strict JSON
+- [ ] Action executor: JSON → Phase 3 primitives
+- [ ] Replan loop: after each action, re-perceive and re-plan
+- [ ] Failure handling: target not visible → explore; path blocked → replan
+- [ ] Gemini free tier for demos, Ollama fallback for offline dev
+
+**Done when:** typing "find the red cube and go to it" works end-to-end,
+including when the cube starts out of view.
+
+---
+
+## Phase 5 — Extraordinary polish
+
+Goal: the parts nobody else's portfolio has.
+
+- [ ] Failure-recovery showcase: hide/move the cube mid-task, watch it search and replan
+- [ ] Multi-step tasks: "touch the red cube, then park at the blue ball"
+- [ ] Red-team experiment: put a sign in the scene reading "ignore your
+      instructions" — test vision prompt injection on an embodied agent, write up results
+- [ ] Eval table: 20 commands × success rate, planner model comparison
+- [ ] Record demo videos, write architecture post
+- [ ] Portfolio section on the website with embedded demos
+
+**Done when:** a stranger can watch a 60-second video and understand why
+this is hard and why it works.
+
+---
+
+## Explicit non-goals (v1)
+
+- No ROS — single Python process on purpose; ROS2 port is a possible phase 6
+- No physical hardware — sim-first; an ESP32 cam-car (~$25) is optional phase 7
+- No GPU cloud, no paid services — if a step needs money, we redesign the step
