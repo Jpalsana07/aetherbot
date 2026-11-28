@@ -36,12 +36,16 @@ action → controller executes → repeat.**
 
 ## Status
 
-🚧 Phase 2 done — the rover sees: FastSAM segments the onboard camera,
-objects get color/shape labels and bearing/distance from monocular
-ground-plane geometry (~55ms/frame on CPU). Next: Phase 3 (motion control).
-See [ROADMAP.md](ROADMAP.md) for the full plan.
+🚧 Phase 3 done — eyes and muscles work: FastSAM perception
+(~55ms/frame CPU) plus guarded motion primitives (`move_to` / `rotate` /
+`explore` / `stop`) that refuse to plow through obstacles. Next: Phase 4,
+the LLM planner that connects them. See [ROADMAP.md](ROADMAP.md).
 
 ```bash
+# watch the rover drive itself to a point (or get blocked by the pillar)
+.venv/bin/python scripts/drive_to.py 3 -1
+.venv/bin/python scripts/drive_to.py -3 -3
+
 # drive with live perception overlay (labels, distance, bearing)
 .venv/bin/python scripts/perceive_live.py
 
@@ -56,8 +60,9 @@ See [ROADMAP.md](ROADMAP.md) for the full plan.
 
 ```
 aetherbot/          the package
-  sim.py            World: step physics, drive, render cameras, poses
+  sim.py            World: step physics, drive, render cameras, poses, proximity rays
   perception.py     Perceiver: FastSAM -> labeled Detections with bearing/distance
+  control.py        Controller: move_to/rotate/explore/stop with obstacle guard
 assets/world.xml    room, objects, and the rover (MJCF)
 scripts/            runnable entry points (teleop, perceive_live, checks)
 weights/            model weights (auto-downloaded, gitignored)

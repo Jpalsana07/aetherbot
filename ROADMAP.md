@@ -78,17 +78,24 @@ Goal: the robot knows *what* it sees and *where*.
 
 ---
 
-## Phase 3 — Muscles (control)
+## Phase 3 — Muscles (control) ✅ done
 
 Goal: reliable primitive actions, no AI yet.
 
-- [ ] Differential-drive go-to-point controller
-- [ ] Rotate-to-heading, stop, explore (random walk) primitives
-- [ ] Obstacle stop: halt when something is too close ahead
-- [ ] Action API: `move_to(x, y)`, `rotate(deg)`, `explore()`, `stop()`
+- [x] Go-to-point: two-gain unicycle law (`aetherbot/control.py`) — rotate in
+      place when the goal is >60° off-axis, then drive with speed scaled by
+      alignment and remaining distance; arrives within 0.25m
+- [x] `rotate(deg)` (±5° accuracy), `stop()`, `explore()` (random turn + drive)
+- [x] Obstacle stop: 3-ray proximity sensor (`World.proximity()`, mj_ray at
+      ±20°/0°) guards all forward motion — aimed straight at the pillar, the
+      rover halts 0.7m from its center and returns "blocked"
+- [x] Action API returns `ActionResult(status, pose, detail)` with
+      done/blocked/timeout — sim-time deadlines, so runs are deterministic
+- [x] `scripts/drive_to.py` visual demo; `scripts/check_phase3.py` verifies
+      all primitives + the no-plow guarantee
 
 **Done when:** `move_to(3, 2)` drives smoothly to the target from any start
-pose, and the robot never plows through an obstacle.
+pose, and the robot never plows through an obstacle. ✅ Verified 2026-11-28.
 
 ---
 

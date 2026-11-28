@@ -58,6 +58,28 @@ class World:
         self.data.qvel[:] = 0
         mujoco.mj_forward(self.model, self.data)
 
+    def proximity(self, angles_deg=(-20.0, 0.0, 20.0), height=0.08, max_dist=5.0):
+        """Nearest obstacle ahead, in meters — a virtual ultrasonic/ToF sensor.
+
+        Casts horizontal rays from just outside the chassis nose at the given
+        bearings relative to the rover's heading. Walls, the pillar, and the
+        movable objects all reflect; the floor (parallel) and the rover's own
+        body (excluded / behind the ray origins) do not.
+        """
+        x, y, yaw = self.robot_pose()
+        robot_body = self.model.body("robot").id
+        geomid = np.zeros(1, dtype=np.int32)
+        best = max_dist
+        for a in angles_deg:
+            th = yaw + np.radians(a)
+            pnt = np.array([x + 0.20 * np.cos(th), y + 0.20 * np.sin(th), height])
+            vec = np.array([np.cos(th), np.sin(th), 0.0])
+            d = mujoco.mj_ray(self.model, self.data, pnt, vec,
+                              None, 1, robot_body, geomid)
+            if 0 <= d < best:
+                best = float(d)
+        return best
+
     def camera_height(self, camera="onboard"):
         return float(self.data.cam(camera).xpos[2])
 
