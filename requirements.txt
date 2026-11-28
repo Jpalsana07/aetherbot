@@ -2,3 +2,5 @@
 mujoco>=4.0
 numpy
 opencv-python
+ultralytics
+google-genai

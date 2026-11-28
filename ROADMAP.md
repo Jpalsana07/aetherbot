@@ -99,18 +99,37 @@ pose, and the robot never plows through an obstacle. ✅ Verified 2026-11-28.
 
 ---
 
-## Phase 4 — Brain (the LLM planner) ★ first demo-worthy milestone
+## Phase 4 — Brain (the LLM planner) ★ ✅ done — first demo-worthy milestone
 
 Goal: natural language in, behavior out.
 
-- [ ] Planner prompt: goal + scene description + robot state → next action as strict JSON
-- [ ] Action executor: JSON → Phase 3 primitives
-- [ ] Replan loop: after each action, re-perceive and re-plan
-- [ ] Failure handling: target not visible → explore; path blocked → replan
-- [ ] Gemini free tier for demos, Ollama fallback for offline dev
+- [x] Planner prompt (`aetherbot/planner.py`): goal + scene text + robot
+      state → ONE action as strict JSON (validated + clamped; one retry with
+      the parse error fed back)
+- [x] Action executor (`aetherbot/agent.py`): JSON → Phase 3 primitives;
+      `move_to_object` converts a detection's bearing/distance into a world
+      standoff point, so the planner never does trigonometry
+- [x] Replan loop: perceive → plan → act → feed ActionResult back into the
+      next state; history (last 6 actions) included in the prompt
+- [x] Failure handling: target not visible → scan rotations then explore;
+      blocked near target → counts as arrival; invalid planner output →
+      error goes into history and the loop continues
+- [x] Three interchangeable planner backends: `rule` (deterministic, no LLM —
+      offline dev, CI, and the Phase 5 eval baseline), `gemini`
+      (free API tier, JSON mode), `ollama` (local). Same contract for all.
+- [x] `scripts/agent_run.py "<goal>" --planner rule|gemini|ollama`;
+      `scripts/check_phase4.py` runs the full loop headless
 
 **Done when:** typing "find the red cube and go to it" works end-to-end,
-including when the cube starts out of view.
+including when the cube starts out of view. ✅ Verified 2026-11-28: from a
+start facing away, the agent scans 4×55°, approaches, and confirms at 0.5m —
+6 steps. Blue ball and green cylinder goals also pass.
+
+> Bug worth remembering: the close-range blindness. Perception rejected
+> masks >25% of the frame (floor/wall filter) — so arriving at the cube made
+> it invisible and the agent re-searched forever. An object you're standing
+> next to IS most of the frame. Filter relaxed to 0.6; saturation already
+> rejects floor/walls.
 
 ---
 

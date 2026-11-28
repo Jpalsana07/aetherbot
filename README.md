@@ -36,12 +36,21 @@ action → controller executes → repeat.**
 
 ## Status
 
-🚧 Phase 3 done — eyes and muscles work: FastSAM perception
-(~55ms/frame CPU) plus guarded motion primitives (`move_to` / `rotate` /
-`explore` / `stop`) that refuse to plow through obstacles. Next: Phase 4,
-the LLM planner that connects them. See [ROADMAP.md](ROADMAP.md).
+✅ **Phase 4 — the full loop works.** Type a goal, the robot does it:
+perception (FastSAM, ~55ms/frame CPU) describes the scene in words, a
+planner picks one JSON action, guarded motion primitives execute it, and
+the result feeds back for replanning — until the goal is confirmed done.
+Next: Phase 5 (failure-recovery demos, red-teaming, evals).
+See [ROADMAP.md](ROADMAP.md).
 
 ```bash
+# the headline demo — works with no API key (deterministic rule planner):
+.venv/bin/python scripts/agent_run.py "find the red cube and go to it"
+
+# same loop, but an LLM does the planning:
+export GEMINI_API_KEY=...   # free: https://aistudio.google.com/apikey
+.venv/bin/python scripts/agent_run.py "go to the blue ball" --planner gemini
+
 # watch the rover drive itself to a point (or get blocked by the pillar)
 .venv/bin/python scripts/drive_to.py 3 -1
 .venv/bin/python scripts/drive_to.py -3 -3
@@ -63,6 +72,8 @@ aetherbot/          the package
   sim.py            World: step physics, drive, render cameras, poses, proximity rays
   perception.py     Perceiver: FastSAM -> labeled Detections with bearing/distance
   control.py        Controller: move_to/rotate/explore/stop with obstacle guard
+  planner.py        RulePlanner (no-LLM baseline) + LLMPlanner (Gemini/Ollama)
+  agent.py          Agent: the perceive -> plan -> act replan loop
 assets/world.xml    room, objects, and the rover (MJCF)
 scripts/            runnable entry points (teleop, perceive_live, checks)
 weights/            model weights (auto-downloaded, gitignored)

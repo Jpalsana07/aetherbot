@@ -92,7 +92,10 @@ class Perceiver:
                     m = cv2.resize(m.astype(np.uint8), (w, h)).astype(bool)
                 area = int(m.sum())
                 frac = area / (h * w)
-                if not (0.0008 < frac < 0.25):     # specks / floor / walls
+                # Lower bound rejects specks. Upper bound is generous (0.6):
+                # a nearby object legitimately fills much of the frame, and
+                # grey floor/walls are already rejected by saturation.
+                if not (0.0008 < frac < 0.6):
                     continue
                 color = self._color_of(hsv, m)
                 if color is None:
