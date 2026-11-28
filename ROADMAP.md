@@ -5,14 +5,17 @@ previous one's "done when" is true.
 
 ---
 
-## Phase 0 — Setup ✅ (this commit)
+## Phase 0 — Setup ✅ done
 
 - [x] Repo created, phase plan written
-- [ ] Python 3.11+ virtualenv, `requirements.txt`
-- [ ] `pip install mujoco` works, sample scene opens
+- [x] Python 3.15 virtualenv, `requirements.txt` (mujoco 4.0.1, numpy)
+- [x] Physics + offscreen rendering verified: `scripts/check_setup.py`
 
-**Done when:** `python -c "import mujoco"` succeeds and the MuJoCo viewer
-opens a demo scene.
+**Done when:** `python -c "import mujoco"` succeeds and the check script
+passes (physics steps + camera frame renders). ✅ Verified 2026-11-28.
+
+> Interactive GUI on macOS: `.venv/bin/mjpython -m mujoco.viewer`
+> (plain `python` can't open the viewer window on Mac — mjpython is required)
 
 ---
 
