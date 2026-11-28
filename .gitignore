@@ -21,3 +21,6 @@ weights/
 
 # Media exports (demo videos live in releases, not git)
 recordings/
+
+# MuJoCo crash logs
+MUJOCO_LOG.TXT
