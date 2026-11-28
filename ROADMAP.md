@@ -54,17 +54,27 @@ camera sees, live. ✅ Verified 2026-11-28.
 
 ---
 
-## Phase 2 — Eyes (perception)
+## Phase 2 — Eyes (perception) ✅ done
 
 Goal: the robot knows *what* it sees and *where*.
 
-- [ ] FastSAM/MobileSAM running on camera frames (CPU, near-real-time)
-- [ ] Color/label classification of segments ("red cube", "blue ball")
-- [ ] Pixel position → approximate world direction + distance (camera geometry)
-- [ ] Debug overlay: boxes + labels drawn on the camera feed
+- [x] FastSAM-s on onboard camera frames — ~55ms/frame on CPU after warmup
+      (`aetherbot/perception.py`; weights auto-download to `weights/`)
+- [x] HSV color classification of segments + shape from mask geometry
+      (circularity → ball, tall bbox → cylinder, else cube); grey/dark
+      segments (floor, walls) rejected by saturation
+- [x] Pixel → robot-frame polar: bearing from horizontal offset, distance by
+      ground-plane ray intersection through the mask's bottom pixel
+      (monocular, uses known camera height — no depth sensor)
+- [x] Live demo `scripts/perceive_live.py`: teleop + contour overlay +
+      scene printout at ~5Hz; `scripts/check_phase2.py` verifies color,
+      bearing (±10°), distance (±0.6m) against sim ground truth per object
+- [x] Code shared via `aetherbot/` package (`sim.World`, `perception.Perceiver`);
+      teleop refactored onto it
 
 **Done when:** driving past objects prints a live scene description like
-`red_cube: 2.1m, bearing -15°`.
+`red_cube: 2.1m, bearing -15°`. ✅ Verified 2026-11-28 — distances within
+0.2m of truth at 2.5m range.
 
 ---
 

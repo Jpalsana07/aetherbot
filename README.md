@@ -36,15 +36,31 @@ action → controller executes → repeat.**
 
 ## Status
 
-🚧 Phase 1 done — drivable rover with live onboard camera in a physics room.
-Next: Phase 2 (perception). See [ROADMAP.md](ROADMAP.md) for the full plan.
+🚧 Phase 2 done — the rover sees: FastSAM segments the onboard camera,
+objects get color/shape labels and bearing/distance from monocular
+ground-plane geometry (~55ms/frame on CPU). Next: Phase 3 (motion control).
+See [ROADMAP.md](ROADMAP.md) for the full plan.
 
 ```bash
-# drive it yourself
+# drive with live perception overlay (labels, distance, bearing)
+.venv/bin/python scripts/perceive_live.py
+
+# plain driving, no AI
 .venv/bin/python scripts/teleop.py        # W/S A/D, SPACE stop, Q quit
 
 # inspect the world in the 3D viewer
 .venv/bin/python -m mujoco.viewer --mjcf=assets/world.xml
+```
+
+## Project layout
+
+```
+aetherbot/          the package
+  sim.py            World: step physics, drive, render cameras, poses
+  perception.py     Perceiver: FastSAM -> labeled Detections with bearing/distance
+assets/world.xml    room, objects, and the rover (MJCF)
+scripts/            runnable entry points (teleop, perceive_live, checks)
+weights/            model weights (auto-downloaded, gitignored)
 ```
 
 ## Stack & cost
